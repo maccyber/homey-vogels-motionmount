@@ -4,5 +4,9 @@
   },
   "1.0.2": {
     "en": "New logos"
+  },
+  "1.1.0": {
+    "en": "Added distance and turn sliders, your own saved positions, Flow cards, adjustable presets and a dashboard widget. Requires Homey v12.3 or later.",
+    "no": "La til glidere for avstand og vinkel, egne lagrede posisjoner, Flow-kort, justerbare posisjoner og en widget. Krever Homey v12.3 eller nyere."
   }
 }

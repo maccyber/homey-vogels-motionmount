@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    select { width: 100%; margin-bottom: 8px; padding: 6px; font: inherit; }
+    svg { display: block; width: 100%; height: 150px; }
+    .wall { fill: var(--homey-color-mono-300, #bbb); }
+    .arm { stroke: var(--homey-color-mono-500, #888); stroke-width: 5; stroke-linecap: round; }
+    .tv { fill: var(--homey-text-color, #222); }
+    .front { fill: var(--homey-color-blue, #0082fa); }
+    label { display: flex; justify-content: space-between; margin-top: 8px; }
+    input[type=range] { width: 100%; height: 28px; margin: 0; accent-color: var(--homey-color-blue, #0082fa); }
+    .presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+    [hidden] { display: none !important; }
+    #edit { width: 100%; margin-top: 8px; background: none; }
+    #editor { margin-top: 4px; }
+    .row { display: flex; gap: 8px; align-items: center; margin-top: 8px; }
+    .row > :first-child { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+    .row button { flex: none; padding: 0 14px; }
+    #name {
+      box-sizing: border-box; height: 44px; padding: 0 10px; font: inherit; color: inherit; background: none;
+      border: 1px solid var(--homey-color-mono-300, #bbb); border-radius: var(--homey-border-radius-small, 8px);
+    }
+    button {
+      min-width: 0; min-height: 44px; overflow: hidden; text-overflow: ellipsis; border: 0; font: inherit; color: var(--homey-text-color, #222);
+      background: var(--homey-color-mono-100, #eee); border-radius: var(--homey-border-radius-small, 8px);
+    }
+    button.active { color: #fff; background: var(--homey-color-blue, #0082fa); }
+    :disabled { opacity: .5; }
+    #status { min-height: 20px; margin-top: 6px; }
+  </style>
+</head>
+<body class="homey-widget">
+<main id="main">
+  <select id="mount" hidden></select>
+  <svg viewBox="0 0 300 150" aria-hidden="true">
+    <rect class="wall" width="300" height="10" />
+    <line id="arm" class="arm" x1="150" y1="10" x2="150" y2="20" />
+    <g id="tv">
+      <rect class="tv" x="-62" y="-4" width="124" height="8" rx="3" />
+      <rect class="front" x="-58" y="4" width="116" height="3" rx="1" />
+    </g>
+  </svg>
+
+  <label class="homey-text-small" for="extension"><span data-i18n="extension"></span><output id="extensionValue"></output></label>
+  <input id="extension" type="range" min="0" max="100">
+  <label class="homey-text-small" for="turn"><span data-i18n="turn"></span><output id="turnValue"></output></label>
+  <!-- Mirrored: the mount uses negative values for right -->
+  <input id="turn" type="range" min="-100" max="100">
+
+  <div class="presets">
+    <button type="button" data-preset="left" data-i18n="left"></button>
+    <button type="button" data-preset="wall" data-i18n="wall"></button>
+    <button type="button" data-preset="right" data-i18n="right"></button>
+  </div>
+  <div id="saved" class="presets" hidden></div>
+  <button id="edit" type="button" class="homey-text-small" aria-expanded="false"></button>
+  <div id="editor" hidden>
+    <form id="form" class="row">
+      <input id="name" type="text" maxlength="30" autocomplete="off">
+      <button type="submit" data-i18n="save"></button>
+    </form>
+    <div id="deletable"></div>
+  </div>
+  <div id="status" class="homey-text-small-light homey-text-align-center" role="status"></div>
+</main>
+
+  <script>
+    function onHomeyReady(Homey) {
+      const $ = (id) => document.getElementById(id);
+      const t = (key) => Homey.__(`widget.${key}`);
+      const all = (selector) => document.querySelectorAll(selector);
+      let mounts = [];
+      let selected = null;
+      let busy = false;
+      let ready = false;
+
+      const current = () => mounts.find(({ id }) => id === selected);
+
+      const update = (position) => {
+        mounts = mounts.map((mount) => (mount.id === position.id ? position : mount));
+      };
+
+      function draw() {
+        const extension = Number($('extension').value);
+        const right = Number($('turn').value);
+        const y = 20 + extension * 0.7;
+        $('arm').setAttribute('y2', y);
+        $('tv').setAttribute('transform', `translate(150 ${y}) rotate(${-right * 0.6})`);
+        $('extensionValue').textContent = extension;
+        $('turnValue').textContent = right === 0 ? '0' : `${Math.abs(right)} ${t(right > 0 ? 'right' : 'left')}`;
+      }
+
+      const button = (text, onClick) => {
+        const element = document.createElement('button');
+        element.type = 'button';
+        element.textContent = text;
+        element.addEventListener('click', onClick);
+        return element;
+      };
+
+      const contentHeight = () => Math.ceil($('main').getBoundingClientRect().bottom + 16);
+
+      function renderSaved(mount) {
+        const saved = mount?.saved ?? [];
+        $('saved').hidden = !saved.length;
+        $('saved').replaceChildren(...saved.map(({ id, name, extension, turn }) => {
+          const element = button(name, () => move('/preset', { preset: id }));
+          element.classList.toggle('active', !mount.preset && extension === mount.extension && turn === mount.turn);
+          return element;
+        }));
+        $('deletable').replaceChildren(...saved.map(({ id, name }) => {
+          const row = document.createElement('div');
+          const label = document.createElement('span');
+          row.className = 'row';
+          label.textContent = name;
+          const remove = button(t('delete'), () => send('DELETE', `/preset?id=${encodeURIComponent(selected)}&preset=${encodeURIComponent(id)}`, undefined, 'saving'));
+          remove.setAttribute('aria-label', `${t('delete')} ${name}`);
+          row.append(label, remove);
+          return row;
+        }));
+      }
+
+      function render() {
+        const mount = current();
+        renderSaved(mount);
+        $('edit').textContent = t($('editor').hidden ? 'edit' : 'close');
+        $('edit').setAttribute('aria-expanded', String(!$('editor').hidden));
+        all('input, button, select').forEach((control) => { control.disabled = busy || !mount; });
+        if (mount) {
+          $('extension').value = mount.extension;
+          $('turn').value = -mount.turn;
+        }
+        all('[data-preset]').forEach((element) => element.classList.toggle('active', mount?.preset === element.dataset.preset));
+        draw();
+        if (ready) Homey.setHeight(contentHeight());
+      }
+
+      async function send(method, path, body, status) {
+        let ok = false;
+        busy = true;
+        all('input, button, select').forEach((control) => { control.disabled = true; });
+        $('status').textContent = t(status);
+        Homey.hapticFeedback();
+        try {
+          update(await Homey.api(method, path, body));
+          ok = true;
+          $('status').textContent = '';
+        } catch (error) {
+          $('status').textContent = `${t('failed')}: ${error.message || error}`;
+        }
+        busy = false;
+        render();
+        return ok;
+      }
+
+      const move = (path, body) => send('PUT', path, { id: selected, ...body }, 'moving');
+      const sendPosition = () => move('/position', {
+        extension: Number($('extension').value),
+        turn: -Number($('turn').value),
+      });
+
+      document.querySelectorAll('[data-i18n]').forEach((element) => { element.textContent = t(element.dataset.i18n); });
+      for (const id of ['extension', 'turn']) {
+        $(id).addEventListener('input', draw);
+        $(id).addEventListener('change', sendPosition);
+      }
+      all('[data-preset]').forEach((element) => element.addEventListener('click', () => move('/preset', { preset: element.dataset.preset })));
+      $('name').placeholder = t('name');
+      $('name').setAttribute('aria-label', t('name'));
+      $('edit').addEventListener('click', () => {
+        $('editor').hidden = !$('editor').hidden;
+        render();
+      });
+      $('form').addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const name = $('name').value.trim();
+        if (name && await send('POST', '/preset', { id: selected, name }, 'saving')) $('name').value = '';
+      });
+      $('mount').addEventListener('change', () => { selected = $('mount').value; render(); });
+      Homey.on('position', (position) => {
+        update(position);
+        if (!busy) render();
+      });
+
+      Homey.api('GET', '/').then((result) => {
+        mounts = result;
+        selected = mounts[0]?.id;
+        $('mount').replaceChildren(...mounts.map(({ id, name }) => new Option(name, id)));
+        $('mount').hidden = mounts.length < 2;
+        if (!mounts.length) $('status').textContent = t('none');
+      }).catch((error) => {
+        $('status').textContent = `${t('failed')}: ${error.message || error}`;
+      }).finally(() => {
+        render();
+        ready = true;
+        Homey.ready({ height: contentHeight() });
+      });
+    }
+  </script>
+</body>
+</html>

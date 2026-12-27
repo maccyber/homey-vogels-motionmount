@@ -3,7 +3,11 @@
     "en": "MotionMount"
   },
   "class": "tv",
-  "capabilities": ["list"],
+  "capabilities": [
+    "list",
+    "mount_extension",
+    "mount_turn"
+  ],
   "platforms": [
     "local"
   ],
@@ -14,7 +18,9 @@
     {
       "id": "list_devices",
       "template": "list_devices",
-      "navigation": { "next": "add_devices" }
+      "navigation": {
+        "next": "add_devices"
+      }
     },
     {
       "id": "add_devices",
@@ -23,7 +29,6 @@
   ],
   "images": {
     "small": "{{driverAssetsPath}}/images/small.png",
-    "large": "{{driverAssetsPath}}/images/large.png",
-    "xlarge": "{{driverAssetsPath}}/images/xlarge.png"
+    "large": "{{driverAssetsPath}}/images/large.png"
   }
 }

@@ -1,7 +1,18 @@
 {
-  "extends": "@tsconfig/node16/tsconfig.json",
+  "extends": "@tsconfig/node22/tsconfig.json",
   "compilerOptions": {
     "allowJs": true,
-    "outDir": ".homeybuild/"
-  }
+    "checkJs": true,
+    "strict": false,
+    "noEmit": true,
+    "types": [
+      "node",
+      "homey"
+    ]
+  },
+  "include": [
+    "app.js",
+    "drivers/**/*.js",
+    "widgets/**/*.js"
+  ]
 }

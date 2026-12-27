@@ -1,8 +1,8 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "com.maccyber.vogels",
-  "version": "1.0.2",
-  "compatibility": ">=5.0.0",
+  "version": "1.1.0",
+  "compatibility": ">=12.3.0",
   "sdk": 3,
   "brandColor": "#f37736",
   "platforms": [
@@ -17,7 +17,9 @@
   "category": [
     "tools"
   ],
-  "permissions": [],
+  "permissions": [
+    "homey:wireless:ble"
+  ],
   "images": {
     "small": "/assets/images/small.png",
     "large": "/assets/images/large.png"
@@ -26,6 +28,76 @@
     "name": "Jonas Enge",
     "email": "jonas.enge@gmail.com"
   },
+  "flow": {
+    "actions": [
+      {
+        "id": "move_to_preset",
+        "title": {
+          "en": "Move to preset or saved position",
+          "no": "Flytt til fast eller lagret posisjon"
+        },
+        "titleFormatted": {
+          "en": "Move to [[preset]]",
+          "no": "Flytt til [[preset]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=motionmount"
+          },
+          {
+            "type": "autocomplete",
+            "name": "preset",
+            "title": {
+              "en": "Position",
+              "no": "Posisjon"
+            }
+          }
+        ]
+      },
+      {
+        "id": "move_to_position",
+        "title": {
+          "en": "Move to position",
+          "no": "Flytt til valgfri posisjon"
+        },
+        "titleFormatted": {
+          "en": "Move to distance [[extension]] and turn [[turn]]",
+          "no": "Flytt til avstand [[extension]] og vinkel [[turn]]"
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "device",
+            "filter": "driver_id=motionmount"
+          },
+          {
+            "type": "number",
+            "name": "extension",
+            "title": {
+              "en": "Distance from wall (0 to 100)",
+              "no": "Avstand fra vegg (0 til 100)"
+            },
+            "min": 0,
+            "max": 100,
+            "step": 1
+          },
+          {
+            "type": "number",
+            "name": "turn",
+            "title": {
+              "en": "Turn (−100 right to 100 left)",
+              "no": "Vinkel (−100 høyre til 100 venstre)"
+            },
+            "min": -100,
+            "max": 100,
+            "step": 1
+          }
+        ]
+      }
+    ]
+  },
   "drivers": [
     {
       "name": {
@@ -33,7 +105,9 @@
       },
       "class": "tv",
       "capabilities": [
-        "list"
+        "list",
+        "mount_extension",
+        "mount_turn"
       ],
       "platforms": [
         "local"
@@ -56,17 +130,114 @@
       ],
       "images": {
         "small": "/drivers/motionmount/assets/images/small.png",
-        "large": "/drivers/motionmount/assets/images/large.png",
-        "xlarge": "/drivers/motionmount/assets/images/xlarge.png"
+        "large": "/drivers/motionmount/assets/images/large.png"
+      },
+      "id": "motionmount",
+      "settings": [
+        {
+          "type": "group",
+          "label": {
+            "en": "Right position",
+            "no": "Posisjon høyre"
+          },
+          "children": [
+            {
+              "id": "right_extension",
+              "type": "number",
+              "label": {
+                "en": "Distance from wall (0 to 100)",
+                "no": "Avstand fra vegg (0 til 100)"
+              },
+              "min": 0,
+              "max": 100,
+              "value": 50
+            },
+            {
+              "id": "right_turn",
+              "type": "number",
+              "label": {
+                "en": "Turn (−100 right to 100 left)",
+                "no": "Vinkel (−100 høyre til 100 venstre)"
+              },
+              "min": -100,
+              "max": 100,
+              "value": -45
+            }
+          ]
+        },
+        {
+          "type": "group",
+          "label": {
+            "en": "Left position",
+            "no": "Posisjon venstre"
+          },
+          "children": [
+            {
+              "id": "left_extension",
+              "type": "number",
+              "label": {
+                "en": "Distance from wall (0 to 100)",
+                "no": "Avstand fra vegg (0 til 100)"
+              },
+              "min": 0,
+              "max": 100,
+              "value": 41
+            },
+            {
+              "id": "left_turn",
+              "type": "number",
+              "label": {
+                "en": "Turn (−100 right to 100 left)",
+                "no": "Vinkel (−100 høyre til 100 venstre)"
+              },
+              "min": -100,
+              "max": 100,
+              "value": 33
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "widgets": {
+    "motionmount": {
+      "name": {
+        "en": "MotionMount control",
+        "no": "MotionMount-styring"
+      },
+      "height": 380,
+      "settings": [],
+      "api": {
+        "getMounts": {
+          "method": "GET",
+          "path": "/"
+        },
+        "setPosition": {
+          "method": "PUT",
+          "path": "/position"
+        },
+        "setPreset": {
+          "method": "PUT",
+          "path": "/preset"
+        },
+        "savePreset": {
+          "method": "POST",
+          "path": "/preset"
+        },
+        "deletePreset": {
+          "method": "DELETE",
+          "path": "/preset"
+        }
       },
       "id": "motionmount"
     }
-  ],
+  },
   "capabilities": {
     "list": {
       "type": "enum",
       "title": {
-        "en": "Select mode"
+        "en": "Select mode",
+        "no": "Velg posisjon"
       },
       "getable": true,
       "setable": true,
@@ -74,23 +245,54 @@
         {
           "id": "wall",
           "title": {
-            "en": "Wall"
+            "en": "Wall",
+            "no": "Vegg"
           }
         },
         {
           "id": "right",
           "title": {
-            "en": "Right"
+            "en": "Right",
+            "no": "Høyre"
           }
         },
         {
           "id": "left",
           "title": {
-            "en": "Left"
+            "en": "Left",
+            "no": "Venstre"
           }
         }
       ],
       "uiComponent": "picker"
+    },
+    "mount_extension": {
+      "type": "number",
+      "title": {
+        "en": "Distance from wall",
+        "no": "Avstand fra vegg"
+      },
+      "getable": true,
+      "setable": true,
+      "min": 0,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "uiComponent": "slider"
+    },
+    "mount_turn": {
+      "type": "number",
+      "title": {
+        "en": "Turn (right − / left +)",
+        "no": "Vinkel (høyre − / venstre +)"
+      },
+      "getable": true,
+      "setable": true,
+      "min": -100,
+      "max": 100,
+      "step": 1,
+      "decimals": 0,
+      "uiComponent": "slider"
     }
   }
 }

@@ -1,0 +1,64 @@
+[
+  {
+    "type": "group",
+    "label": {
+      "en": "Right position",
+      "no": "Posisjon høyre"
+    },
+    "children": [
+      {
+        "id": "right_extension",
+        "type": "number",
+        "label": {
+          "en": "Distance from wall (0 to 100)",
+          "no": "Avstand fra vegg (0 til 100)"
+        },
+        "min": 0,
+        "max": 100,
+        "value": 50
+      },
+      {
+        "id": "right_turn",
+        "type": "number",
+        "label": {
+          "en": "Turn (−100 right to 100 left)",
+          "no": "Vinkel (−100 høyre til 100 venstre)"
+        },
+        "min": -100,
+        "max": 100,
+        "value": -45
+      }
+    ]
+  },
+  {
+    "type": "group",
+    "label": {
+      "en": "Left position",
+      "no": "Posisjon venstre"
+    },
+    "children": [
+      {
+        "id": "left_extension",
+        "type": "number",
+        "label": {
+          "en": "Distance from wall (0 to 100)",
+          "no": "Avstand fra vegg (0 til 100)"
+        },
+        "min": 0,
+        "max": 100,
+        "value": 41
+      },
+      {
+        "id": "left_turn",
+        "type": "number",
+        "label": {
+          "en": "Turn (−100 right to 100 left)",
+          "no": "Vinkel (−100 høyre til 100 venstre)"
+        },
+        "min": -100,
+        "max": 100,
+        "value": 33
+      }
+    ]
+  }
+]

@@ -1,7 +1,7 @@
 {
   "id": "com.maccyber.vogels",
-  "version": "1.0.2",
-  "compatibility": ">=5.0.0",
+  "version": "1.1.0",
+  "compatibility": ">=12.3.0",
   "sdk": 3,
   "brandColor": "#f37736",
   "platforms": [
@@ -16,7 +16,9 @@
   "category": [
     "tools"
   ],
-  "permissions": [],
+  "permissions": [
+    "homey:wireless:ble"
+  ],
   "images": {
     "small": "/assets/images/small.png",
     "large": "/assets/images/large.png"

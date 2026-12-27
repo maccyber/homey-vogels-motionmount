@@ -1,0 +1,30 @@
+{
+  "name": {
+    "en": "MotionMount control",
+    "no": "MotionMount-styring"
+  },
+  "height": 380,
+  "settings": [],
+  "api": {
+    "getMounts": {
+      "method": "GET",
+      "path": "/"
+    },
+    "setPosition": {
+      "method": "PUT",
+      "path": "/position"
+    },
+    "setPreset": {
+      "method": "PUT",
+      "path": "/preset"
+    },
+    "savePreset": {
+      "method": "POST",
+      "path": "/preset"
+    },
+    "deletePreset": {
+      "method": "DELETE",
+      "path": "/preset"
+    }
+  }
+}

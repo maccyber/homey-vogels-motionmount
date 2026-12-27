@@ -1,0 +1,23 @@
+{
+  "widget": {
+    "extension": "Avstand fra vegg",
+    "turn": "Vinkel",
+    "left": "Venstre",
+    "wall": "Vegg",
+    "right": "Høyre",
+    "moving": "Flytter…",
+    "failed": "Feilet",
+    "none": "Ingen MotionMount lagt til",
+    "save": "Lagre",
+    "edit": "Lagre eller slett posisjon",
+    "close": "Lukk",
+    "name": "Navn, f.eks. Sofa",
+    "delete": "Slett",
+    "saving": "Lagrer…"
+  },
+  "error": {
+    "notFound": "Den lagrede posisjonen finnes ikke lenger",
+    "name": "Skriv inn et navn",
+    "full": "Du kan lagre opptil 10 posisjoner"
+  }
+}
