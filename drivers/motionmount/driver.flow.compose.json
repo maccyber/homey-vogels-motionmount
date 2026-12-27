@@ -1,0 +1,60 @@
+{
+  "actions": [
+    {
+      "id": "move_to_preset",
+      "title": {
+        "en": "Move to preset or saved position",
+        "no": "Flytt til fast eller lagret posisjon"
+      },
+      "titleFormatted": {
+        "en": "Move to [[preset]]",
+        "no": "Flytt til [[preset]]"
+      },
+      "args": [
+        {
+          "type": "autocomplete",
+          "name": "preset",
+          "title": {
+            "en": "Position",
+            "no": "Posisjon"
+          }
+        }
+      ]
+    },
+    {
+      "id": "move_to_position",
+      "title": {
+        "en": "Move to position",
+        "no": "Flytt til valgfri posisjon"
+      },
+      "titleFormatted": {
+        "en": "Move to distance [[extension]] and turn [[turn]]",
+        "no": "Flytt til avstand [[extension]] og vinkel [[turn]]"
+      },
+      "args": [
+        {
+          "type": "number",
+          "name": "extension",
+          "title": {
+            "en": "Distance from wall (0 to 100)",
+            "no": "Avstand fra vegg (0 til 100)"
+          },
+          "min": 0,
+          "max": 100,
+          "step": 1
+        },
+        {
+          "type": "number",
+          "name": "turn",
+          "title": {
+            "en": "Turn (−100 right to 100 left)",
+            "no": "Vinkel (−100 høyre til 100 venstre)"
+          },
+          "min": -100,
+          "max": 100,
+          "step": 1
+        }
+      ]
+    }
+  ]
+}

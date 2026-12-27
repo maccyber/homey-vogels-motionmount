@@ -1,0 +1,14 @@
+{
+  "type": "number",
+  "title": {
+    "en": "Turn (right − / left +)",
+    "no": "Vinkel (høyre − / venstre +)"
+  },
+  "getable": true,
+  "setable": true,
+  "min": -100,
+  "max": 100,
+  "step": 1,
+  "decimals": 0,
+  "uiComponent": "slider"
+}

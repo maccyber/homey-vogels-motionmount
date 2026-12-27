@@ -1,1 +1,23 @@
-{}
+{
+  "widget": {
+    "extension": "Distance from wall",
+    "turn": "Turn",
+    "left": "Left",
+    "wall": "Wall",
+    "right": "Right",
+    "moving": "Moving…",
+    "failed": "Failed",
+    "none": "No MotionMount added",
+    "save": "Save",
+    "edit": "Save or delete position",
+    "close": "Close",
+    "name": "Name, e.g. Sofa",
+    "delete": "Delete",
+    "saving": "Saving…"
+  },
+  "error": {
+    "notFound": "The saved position no longer exists",
+    "name": "Enter a name",
+    "full": "You can save up to 10 positions"
+  }
+}

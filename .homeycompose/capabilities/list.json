@@ -1,20 +1,32 @@
 {
   "type": "enum",
-  "title": { "en": "Select mode" },
+  "title": {
+    "en": "Select mode",
+    "no": "Velg posisjon"
+  },
   "getable": true,
   "setable": true,
   "values": [
-   {
+    {
       "id": "wall",
-      "title": { "en": "Wall" }
+      "title": {
+        "en": "Wall",
+        "no": "Vegg"
+      }
     },
     {
       "id": "right",
-      "title": { "en": "Right" }
+      "title": {
+        "en": "Right",
+        "no": "Høyre"
+      }
     },
     {
       "id": "left",
-      "title": { "en": "Left" }
+      "title": {
+        "en": "Left",
+        "no": "Venstre"
+      }
     }
   ],
   "uiComponent": "picker"
